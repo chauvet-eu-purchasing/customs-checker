@@ -9,15 +9,23 @@ A web page that compares the invoices of an export shipment with the packing lis
 
 1. On GitHub, create a new repository called `customs-checker`.
 2. Click **Add file → Upload files** and drag in **the contents** of this folder
-   (`index.html`, `app.js`, `config.js`, `gate.js`, `password.html`, `README.md` and the folders `src`, `lib` and `img`). Click **Commit changes**.
+   (`index.html`, `request.html`, `app.js`, `style.css`, `config.js`, `gate.js`, `request.js`, `password.html`, `README.md` and the folders `src`, `lib` and `img`). Click **Commit changes**.
 3. Go to **Settings → Pages**. Under *Source* choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and click **Save**.
 4. After a minute the link appears at the top of that page, e.g. `https://<your-name>.github.io/customs-checker/`. Share it with the team.
 
 ## Access
 
-When the page opens, it asks for a **Chauvet email address** (…@chauvetlighting.com, …@chauvetlighting.eu, …) and the **team password**.
-Someone without a password enters their email address and clicks **Request access**: an email opens to the address in `config.js` (`requestTo`).
-You reply with the password. People stay signed in on the same computer for 30 days (adjustable in `config.js`).
+The tool has two pages:
+
+- **Sign in** (`index.html`): Chauvet email address (…@chauvetlighting.com, …@chauvetlighting.eu, …) + the team password.
+  People stay signed in on the same computer for 30 days (adjustable in `config.js`).
+- **Request access** (`request.html`, linked from the sign-in page): name, work email, team/reason, and a human check
+  (type the characters from the image). It then opens a prepared email to the approver in `config.js` (`requestTo`,
+  now dwyffels@chauvetlighting.eu). The request is sent from the person's own mailbox, so the approver can see who really asked.
+  The approver replies with the password when approved.
+
+Spam protection on the request page: a code image to type over, a hidden field that only bots fill in, a minimum time on the page,
+and a limit of 5 wrong codes. Because the request is an email sent by the person themselves, nothing is ever submitted to a server.
 
 **Change the password:** open `password.html` (e.g. `https://<your-name>.github.io/customs-checker/password.html`), type the new password,
 copy the line and use it to replace the `passwordHash` line in `config.js` on GitHub. Everyone then has to sign in again.
@@ -56,8 +64,9 @@ Freight quotes are used for a few extra checks (PO numbers, consignee, pieces, w
 
 | File | Contents |
 |---|---|
-| `index.html`, `app.js` | the page |
-| `config.js`, `gate.js`, `password.html` | access (domain, password, requests) |
+| `index.html`, `app.js`, `style.css` | the tool and its sign-in screen |
+| `request.html`, `request.js` | the request-access page |
+| `config.js`, `gate.js`, `password.html` | access settings, sign-in, password tool |
 | `src/core.js` | the checks and the Excel workbook (same layout as the Claude skill) |
 | `src/parsers.js` | reading the document layouts |
 | `src/checks.js` | the extra checks ("To check") |

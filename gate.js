@@ -22,16 +22,9 @@
     e.preventDefault();
     const email = $("#gEmail").value.trim(), msg = $("#gMsg");
     if (!emailOk()) { msg.textContent = "Please use your Chauvet email address (…@chauvetlighting.com or …@chauvetlighting.eu)."; return; }
-    if ((await sha(SALT + $("#gPass").value)) !== C.passwordHash) { msg.textContent = "The password is not correct. No password yet? Request access."; return; }
+    if ((await sha(SALT + $("#gPass").value)) !== C.passwordHash) { msg.textContent = "The password is not correct. No password yet? Use 'Request access' below."; return; }
     try { localStorage.setItem(KEY, JSON.stringify({ email, h: C.passwordHash, until: Date.now() + C.rememberDays * 864e5 })); } catch (e2) {}
     msg.textContent = ""; unlock(email);
-  });
-  $("#gRequest").addEventListener("click", () => {
-    const email = $("#gEmail").value.trim(), msg = $("#gMsg");
-    if (!emailOk()) { msg.textContent = "First enter your Chauvet email address (…@chauvetlighting.com or …@chauvetlighting.eu)."; return; }
-    const body = `Hi,\n\nI would like access to the customs-checker.\n\nMy e-mail address: ${email}\n\nThank you.`;
-    location.href = `mailto:${C.requestTo}?subject=${encodeURIComponent("Access request – customs-checker")}&body=${encodeURIComponent(body)}`;
-    msg.textContent = `An email to ${C.requestTo} opens. Send it; you will receive the password by email.`;
   });
   $("#logout").addEventListener("click", () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
 })();

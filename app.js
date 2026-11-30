@@ -1,7 +1,7 @@
 /* customs-checker – page logic. Everything runs in the browser: no file leaves this computer. */
 (function () {
   "use strict";
-  const VERSION = "1.3 (30-11-2026)";
+  const VERSION = "1.4 (30-11-2026)";
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
   const fmtMoney = (n) => (n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
