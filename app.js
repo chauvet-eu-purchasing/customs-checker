@@ -1,7 +1,7 @@
 /* customs-checker – page logic. Everything runs in the browser: no file leaves this computer. */
 (function () {
   "use strict";
-  const VERSION = "1.4 (30-11-2026)";
+  const VERSION = "1.5 (30-11-2026)";
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
   const fmtMoney = (n) => (n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -86,7 +86,8 @@
       state.points = CustomsCore.requestPoints(state.model);
       state.checks = CustomsChecks.run(docs, state.model, { quotes });
       setStep(4);
-      const { wb, errorCount } = CustomsCore.writeWorkbook(ExcelJS, state.model, { logo: LOGO });
+      const unread = state.files.filter((f) => ["unreadable", "unrecognised", "error"].includes(f.status)).map((f) => ({ name: f.name, reason: LABEL[f.status] }));
+      const { wb, errorCount } = CustomsCore.writeWorkbook(ExcelJS, state.model, { logo: LOGO, unread });
       state.errorCount = errorCount;
       state.buffer = await wb.xlsx.writeBuffer();
       state.fileName = CustomsCore.fileName(state.model);
@@ -98,6 +99,7 @@
     state.running = false;
     const r = $("#result"); r.hidden = false; r.textContent = ""; $("#againWrap").hidden = false;
     const box = el("section", "verdict bad"); box.append(el("h2", null, "Could not finish"), el("p", null, msg)); r.append(box);
+    r.append(troubleCard(msg));
   }
 
   function renderFiles() {
@@ -188,7 +190,58 @@
     for (const l of m.lists) if (l.ref_from_filename) notes.push(`${l.ref}: SH number taken from the file name (not printed on the packing list).`);
     for (const f of state.files) if (f.status === "other") notes.push(`Not used: ${f.name} (${f.note}).`);
     if (notes.length) { const sec = el("section", "card quiet"); sec.append(el("h3", null, "Good to know")); const ul = el("ul", "notes"); notes.forEach((n) => ul.append(el("li", null, n))); sec.append(ul); r.append(sec); }
+    r.append(troubleCard(null));
     r.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------------------------------------------------------------- troubleshooting: zip with the documents + findings, and an email to the maintainer
+  function findingsText(problem) {
+    const L = [];
+    L.push(`customs-checker ${VERSION}`, `Date: ${new Date().toLocaleString("en-GB")}`, `User: ${(document.querySelector("#who") || {}).textContent || ""}`, "");
+    if (problem) L.push(`Problem: ${problem}`, "");
+    L.push("FILES");
+    for (const f of state.files || []) L.push(`- ${f.name}: ${LABEL[f.status] || f.status}${f.reader ? ` [${f.reader}]` : ""}${f.note ? ` – ${f.note}` : ""}`);
+    if (state.model) {
+      const sm = CustomsCore.summary(state.model);
+      L.push("", "RESULT", `Shipment: ${sm.refs.join(" + ") || "-"}`, `Invoices: ${sm.invoices.join(", ") || "-"}`, `Pieces packed / invoiced: ${sm.pieces} / ${sm.shipped}`,
+        `Value: ${sm.subtotal.toFixed(2)} ${sm.currency || ""}`, `Lines on the Errors sheet: ${state.errorCount}`);
+      const pts = state.points || {};
+      if (Object.keys(pts).length) { L.push("", "TO CORRECT"); for (const [d, it] of Object.entries(pts)) { L.push(d); it.forEach((x) => L.push(`  - ${x}`)); } }
+      if ((state.checks || []).length) { L.push("", "TO CHECK"); state.checks.forEach((c) => L.push(`- ${c.ui}`)); }
+    }
+    return L.join("\n");
+  }
+  async function sendToMaintainer(problem, btn, msg) {
+    btn.disabled = true; msg.textContent = "Preparing…";
+    try {
+      const ref = (state.model && (state.model.refs[0] || (state.model.invoices[0] || {}).nr)) || "shipment";
+      const safe = String(ref).replace(/[^\w\-]+/g, "_");
+      const zip = new JSZip();
+      for (const f of state.files || []) zip.file("documents/" + f.name, f.blob);
+      zip.file("findings.txt", findingsText(problem));
+      if (state.docs) zip.file("what-was-read.json", JSON.stringify(state.docs, null, 1));
+      if (state.buffer) zip.file(state.fileName, state.buffer);
+      const blob = await zip.generateAsync({ type: "blob" });
+      const zipName = `customs-checker-check_${safe}.zip`;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = zipName; document.body.append(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      const short = findingsText(problem).split("\n").slice(0, 40).join("\n");
+      const body = `Hi David,\n\nThe customs-checker could not handle this shipment correctly. Please have a look.\n\n` +
+        `>>> PLEASE ATTACH THE FILE "${zipName}" (it was just downloaded to your Downloads folder) <<<\n\n${short}\n`;
+      const to = (window.ACCESS_CONFIG && window.ACCESS_CONFIG.troubleshootTo) || "";
+      location.href = `mailto:${to}?subject=${encodeURIComponent("customs-checker – please check – " + ref)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
+      msg.textContent = `"${zipName}" was downloaded and an email to ${to} opens. Attach the downloaded file to the email and click Send.`;
+    } catch (e) { console.error(e); msg.textContent = "The files could not be prepared. Please email the original documents to " + ((window.ACCESS_CONFIG || {}).troubleshootTo || "David") + "."; }
+    btn.disabled = false;
+  }
+  function troubleCard(problem) {
+    const sec = el("section", "card quiet trouble");
+    sec.append(el("h3", null, "Something not right, or a new type of document?"));
+    sec.append(el("p", "muted", "Send the documents and these findings to David, so the tool can be improved. You get a zip to attach to the email."));
+    const btn = el("button", "btn", "Send to David for a check"); const msg = el("p", "muted");
+    btn.addEventListener("click", () => sendToMaintainer(problem, btn, msg));
+    sec.append(btn, msg);
+    return sec;
   }
 
   function updateMail() {
@@ -196,6 +249,8 @@
     const { text, count, subject } = emailText();
     if (!count) { box.append(el("h3", null, "Email"), el("p", "muted", "There is nothing to ask the sender.")); return; }
     box.append(el("h3", null, "Email draft"));
+    const unreadN = (state.files || []).filter((f) => ["unreadable", "unrecognised", "error"].includes(f.status)).length;
+    if (unreadN) box.append(el("p", "mailwarn", `${unreadN} file${unreadN > 1 ? "s" : ""} could not be read. Some points below may be caused by that, not by the sender – check before sending.`));
     const ta = el("textarea", "email"); ta.value = text; ta.rows = Math.min(22, text.split("\n").length + 1); box.append(ta);
     const row = el("div", "btnrow");
     const cp = el("button", "btn", "Copy email");

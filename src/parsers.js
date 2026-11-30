@@ -424,13 +424,22 @@
   ];
   function otherSummary(doc) {
     const t = doc.text + " " + doc.name;
-    if (/Safety Data Sheet|MSDS|\bSDS\b/i.test(t)) return "safety data sheet (MSDS)";
+    if (/Safety Data Sheet|MSDS|(^|[^A-Za-z])SDS([^A-Za-z]|$)/i.test(t)) return "safety data sheet (MSDS)";
     if (/MULTIMODAL DANGEROUS GOODS|\bADR\b|\bIMO\b/i.test(t)) return "dangerous goods form";
     if (/\bCMR\b|CONSIGNMENT NOTE/i.test(t)) return "CMR / consignment note";
     if (/Quote|Quotation|offerte/i.test(t)) return "freight quote";
     if (/compliance|sanction/i.test(t)) return "compliance letter";
     if (/EXP-SAD|CDS Export|TRANSIT|\bT1\b/i.test(t)) return "customs declaration";
     return "other document";
+  }
+  // an invoice or packing list in a layout we do not know yet (judged on the content, not only the file name)
+  function looksLikeShippingDoc(doc) {
+    const t = doc.text, all = t + " " + doc.name;
+    if (/Safety Data Sheet|MSDS|(^|[^A-Za-z])SDS([^A-Za-z]|$)|DANGEROUS GOODS|\bCMR\b|CONSIGNMENT NOTE|Quotation|\bQuote\b|compliance|sanction|EXP-SAD|CDS Export|TRANSIT ACCOMPANYING|LIST OF ITEMS/i.test(all)) return false;
+    const kind = /\b(invoice|packing list|packing slip|pallet list|proforma|delivery note|shipment number)\b|\b(Pallet|Carton)\s+\d+\s+of\s+\d+/i.test(all);
+    const table = [/\bQty\b|Quantity|Amount/i, /\bItem\b|Part No|Article|SKU/i, /HS ?Code|Tariff|Commodity/i, /Unit Price|Extended|Total|Value/i, /Gross|Weight|Kg/i, /Country of origin|Origin/i]
+      .filter((re) => re.test(t)).length;
+    return (kind && table >= 2) || table >= 4 || /\bINV\d{5,}/i.test(doc.name);
   }
   function read(doc) {
     if (!doc.text || doc.text.replace(/\s/g, "").length < 40) return { status: "unreadable", reader: null, docs: [] };
@@ -442,7 +451,7 @@
         } catch (e) { return { status: "error", reader: name, docs: [], error: String(e && e.message || e) }; }
       }
     }
-    if (/\bINV\d{5,}|invoice|packing list|pallet list/i.test(doc.name) && !/MSDS|SDS|ADR|compliance|quote/i.test(doc.name))
+    if (looksLikeShippingDoc(doc))
       return { status: "unrecognised", reader: null, docs: [{ doc_type: "other", source_file: doc.name, summary: "not recognised – please check this document yourself" }] };
     return { status: "other", reader: null, docs: [{ doc_type: "other", source_file: doc.name, summary: otherSummary(doc) }] };
   }

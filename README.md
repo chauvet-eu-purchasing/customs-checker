@@ -53,6 +53,16 @@ Tip: ask the team to refresh the page once with **Ctrl+F5**.
 Scanned PDFs (without text) and unknown layouts are **not** read; the page always reports this clearly.
 Freight quotes are used for a few extra checks (PO numbers, consignee, pieces, weight).
 
+## Documents the tool cannot read
+
+- On screen, each file gets a status. **not readable (scanned?)**, **not recognised** (looks like an invoice or packing list, but the layout is unknown)
+  and **error while reading** are shown in red with "please check it yourself". The result never shows a green "Everything matches" then.
+- The Excel workbook gets a line per unread file on the **Errors** sheet.
+- Above the email draft, a warning says that some points may be caused by the unread file.
+- The button **Send to David for a check** downloads a zip with the uploaded documents, the findings and the workbook, and opens an
+  email to the address in `config.js` (`troubleshootTo`, now dwyffels@chauvetlighting.eu). The user attaches the zip and clicks Send.
+  Drop that zip in the Claude chat to have the tool updated for the new document type.
+
 ## Adding exceptions
 
 - **A new layout or a new error that should be recognised:** keep the documents of that shipment and ask for an update

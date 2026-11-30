@@ -525,6 +525,8 @@
       const bad = ((yellow.Packages || {})[rr] || []).slice().sort((a, b) => a - b).map((c) => hdrName(pcols, c));
       if (bad.length) errLines.push([["Package", null, null, ps.getCell(rr, 2).value, bad.join(", "), bad.length, `Packages row ${rr}`], "Packages", rr]);
     }
+    for (const u of opts.unread || [])
+      errLines.push([["File", null, null, null, `File '${u.name}' could not be read (${u.reason}) – check this document manually`, 1, null], null, null]);
     const vrow = {}; verif.forEach((v, k) => (vrow[v.item] = k + 2));
     for (const iss of model.issues) {
       const lvl = iss.level || "";
@@ -556,7 +558,7 @@
       // Errors must be the first tab
       es.orderNo = -1;
     }
-    return { wb, errorCount: errLines.length };
+    return { wb, errorCount: errLines.length - (opts.unread || []).length, unreadCount: (opts.unread || []).length };
   }
 
   // ------------------------------------------------------------ request points (for the email)
