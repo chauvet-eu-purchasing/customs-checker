@@ -1,0 +1,67 @@
+# customs-checker – Chauvet Europe
+
+A web page that compares the invoices of an export shipment with the packing lists, builds the customs workbook
+(`Invoice_Packing_<SH>.xlsx`) and drafts the email for the sender.
+
+**Everything happens in the browser.** Documents are not sent anywhere, not stored and not read by AI.
+
+## Put it on GitHub (once)
+
+1. On GitHub, create a new repository called `customs-checker`.
+2. Click **Add file → Upload files** and drag in **the contents** of this folder
+   (`index.html`, `app.js`, `config.js`, `gate.js`, `password.html`, `README.md` and the folders `src`, `lib` and `img`). Click **Commit changes**.
+3. Go to **Settings → Pages**. Under *Source* choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and click **Save**.
+4. After a minute the link appears at the top of that page, e.g. `https://<your-name>.github.io/customs-checker/`. Share it with the team.
+
+## Access
+
+When the page opens, it asks for a **Chauvet email address** (…@chauvetlighting.com, …@chauvetlighting.eu, …) and the **team password**.
+Someone without a password enters their email address and clicks **Request access**: an email opens to the address in `config.js` (`requestTo`).
+You reply with the password. People stay signed in on the same computer for 30 days (adjustable in `config.js`).
+
+**Change the password:** open `password.html` (e.g. `https://<your-name>.github.io/customs-checker/password.html`), type the new password,
+copy the line and use it to replace the `passwordHash` line in `config.js` on GitHub. Everyone then has to sign in again.
+
+**Important:** this is a lock on the door, not a safe. It keeps casual visitors out, but because GitHub Pages only serves plain files,
+someone with technical knowledge can still read the page's code. That does not put the documents at risk: they are never sent or stored.
+Real sign-in with the Chauvet Microsoft account is possible with an app registration by IT.
+
+## Publishing an update
+
+Upload the new files again via **Add file → Upload files** (existing files are overwritten) and click **Commit changes**.
+The new version is online after a minute; the version number is shown at the bottom of the page.
+Tip: ask the team to refresh the page once with **Ctrl+F5**.
+
+## Which documents are read
+
+| Document | Format |
+|---|---|
+| Chauvet Europe invoices (Sage 300, INV…) | PDF |
+| Chauvet packing lists "Pallet x of y" and parts lists | PDF and Excel |
+| ChamSys commercial invoices and master packing lists | PDF |
+| Transfer documents (TRF / BSD / Brexit parts shipping) | PDF and Excel |
+| Stock lists with pallet numbers (LOC50) | Excel |
+
+Scanned PDFs (without text) and unknown layouts are **not** read; the page always reports this clearly.
+Freight quotes are used for a few extra checks (PO numbers, consignee, pieces, weight).
+
+## Adding exceptions
+
+- **A new layout or a new error that should be recognised:** keep the documents of that shipment and ask for an update
+  (the rules are in `src/parsers.js` and `src/checks.js`).
+- **A fixed HS code for an item:** open `src/hs_reference.js` on GitHub (pencil icon), add a line such as
+  `"ITEMCODE": "1234567890",` and click **Commit changes**. The page then warns when a document uses another code.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `index.html`, `app.js` | the page |
+| `config.js`, `gate.js`, `password.html` | access (domain, password, requests) |
+| `src/core.js` | the checks and the Excel workbook (same layout as the Claude skill) |
+| `src/parsers.js` | reading the document layouts |
+| `src/checks.js` | the extra checks ("To check") |
+| `src/hs_reference.js` | known HS codes per item |
+| `src/loader.js` | getting text out of PDF and Excel files |
+| `img/chauvet-logo.png` | Chauvet logo (page and Excel sheets) |
+| `lib/` | open-source libraries used (pdf.js, SheetJS, ExcelJS, JSZip) with their licences |
