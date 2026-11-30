@@ -44,8 +44,8 @@
       if (tries >= 5) $("#rForm").querySelector("button[type=submit]").disabled = true;
       return;
     }
-    const body = `Hi David,\n\nI would like access to the customs-checker.\n\nName: ${name}\nWork email: ${email}${why ? `\nTeam / reason: ${why}` : ""}\n\nThank you.`;
-    location.href = `mailto:${C.requestTo}?subject=${encodeURIComponent("Access request – customs-checker – " + name)}&body=${encodeURIComponent(body)}`;
+    const body = `Hi David,\n\nI would like access to the Customs Checker.\n\nName: ${name}\nWork email: ${email}${why ? `\nTeam / reason: ${why}` : ""}\n\nThank you.`;
+    location.href = `mailto:${C.requestTo}?subject=${encodeURIComponent("Access request – Customs Checker – " + name)}&body=${encodeURIComponent(body)}`;
     msg.classList.add("ok");
     msg.textContent = "Your email program opens with the request. Click Send. You will receive the password by email once it is approved.";
     draw();

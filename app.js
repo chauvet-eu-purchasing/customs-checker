@@ -1,7 +1,7 @@
 /* customs-checker – page logic. Everything runs in the browser: no file leaves this computer. */
 (function () {
   "use strict";
-  const VERSION = "1.5 (30-11-2026)";
+  const VERSION = "1.6 (30-11-2026)";
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
   const fmtMoney = (n) => (n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -197,7 +197,7 @@
   // ---------------------------------------------------------------- troubleshooting: zip with the documents + findings, and an email to the maintainer
   function findingsText(problem) {
     const L = [];
-    L.push(`customs-checker ${VERSION}`, `Date: ${new Date().toLocaleString("en-GB")}`, `User: ${(document.querySelector("#who") || {}).textContent || ""}`, "");
+    L.push(`Customs Checker ${VERSION}`, `Date: ${new Date().toLocaleString("en-GB")}`, `User: ${(document.querySelector("#who") || {}).textContent || ""}`, "");
     if (problem) L.push(`Problem: ${problem}`, "");
     L.push("FILES");
     for (const f of state.files || []) L.push(`- ${f.name}: ${LABEL[f.status] || f.status}${f.reader ? ` [${f.reader}]` : ""}${f.note ? ` – ${f.note}` : ""}`);
@@ -226,10 +226,10 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = zipName; document.body.append(a); a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
       const short = findingsText(problem).split("\n").slice(0, 40).join("\n");
-      const body = `Hi David,\n\nThe customs-checker could not handle this shipment correctly. Please have a look.\n\n` +
+      const body = `Hi David,\n\nThe Customs Checker could not handle this shipment correctly. Please have a look.\n\n` +
         `>>> PLEASE ATTACH THE FILE "${zipName}" (it was just downloaded to your Downloads folder) <<<\n\n${short}\n`;
       const to = (window.ACCESS_CONFIG && window.ACCESS_CONFIG.troubleshootTo) || "";
-      location.href = `mailto:${to}?subject=${encodeURIComponent("customs-checker – please check – " + ref)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
+      location.href = `mailto:${to}?subject=${encodeURIComponent("Customs Checker – please check – " + ref)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
       msg.textContent = `"${zipName}" was downloaded and an email to ${to} opens. Attach the downloaded file to the email and click Send.`;
     } catch (e) { console.error(e); msg.textContent = "The files could not be prepared. Please email the original documents to " + ((window.ACCESS_CONFIG || {}).troubleshootTo || "David") + "."; }
     btn.disabled = false;
