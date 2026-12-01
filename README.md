@@ -18,7 +18,7 @@ A web page that compares the invoices of an export shipment with the packing lis
 The tool has two pages:
 
 - **Sign in** (`index.html`): Chauvet email address (…@chauvetlighting.com, …@chauvetlighting.eu, …) + the team password.
-  People stay signed in on the same computer for 30 days (adjustable in `config.js`).
+  With **Remember me** ticked (the default), people stay signed in on that computer for 90 days; without it, only until the browser is closed (adjustable in `config.js`, `rememberDays`). The email address is filled in automatically next time.
 - **Request access** (`request.html`, linked from the sign-in page): name, work email, team/reason, and a human check
   (type the characters from the image). It then opens a prepared email to the approver in `config.js` (`requestTo`,
   now dwyffels@chauvetlighting.eu). The request is sent from the person's own mailbox, so the approver can see who really asked.

@@ -12,10 +12,14 @@
     $("#gate").hidden = true; $("#app").hidden = false;
     $("#who").textContent = email;
   }
+  // "Remember me" ticked: kept on this computer for rememberDays. Not ticked: only until the browser is closed.
   function saved() {
-    try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && v.h === C.passwordHash && v.until > Date.now() && C.allowedDomain.test(v.email)) return v.email; } catch (e) {}
+    for (const store of [localStorage, sessionStorage]) {
+      try { const v = JSON.parse(store.getItem(KEY) || "null"); if (v && v.h === C.passwordHash && v.until > Date.now() && C.allowedDomain.test(v.email)) return v.email; } catch (e) {}
+    }
     return null;
   }
+  try { const last = localStorage.getItem(KEY + "-email"); if (last) $("#gEmail").value = last; } catch (e) {}
   const s = saved(); if (s) unlock(s);
   const emailOk = () => C.allowedDomain.test($("#gEmail").value.trim());
   $("#gForm").addEventListener("submit", async (e) => {
@@ -23,8 +27,14 @@
     const email = $("#gEmail").value.trim(), msg = $("#gMsg");
     if (!emailOk()) { msg.textContent = "Please use your Chauvet email address (…@chauvetlighting.com or …@chauvetlighting.eu)."; return; }
     if ((await sha(SALT + $("#gPass").value)) !== C.passwordHash) { msg.textContent = "The password is not correct. No password yet? Use 'Request access' below."; return; }
-    try { localStorage.setItem(KEY, JSON.stringify({ email, h: C.passwordHash, until: Date.now() + C.rememberDays * 864e5 })); } catch (e2) {}
+    try {
+      const remember = $("#gRemember").checked;
+      const rec = JSON.stringify({ email, h: C.passwordHash, until: Date.now() + (remember ? C.rememberDays * 864e5 : 864e5) });
+      localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
+      (remember ? localStorage : sessionStorage).setItem(KEY, rec);
+      localStorage.setItem(KEY + "-email", email);
+    } catch (e2) {}
     msg.textContent = ""; unlock(email);
   });
-  $("#logout").addEventListener("click", () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+  $("#logout").addEventListener("click", () => { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); });
 })();

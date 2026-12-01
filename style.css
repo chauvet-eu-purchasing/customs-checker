@@ -156,3 +156,6 @@ main{max-width:900px}
 
 .mailwarn{background:#FFF3CD;color:#2B2300;border:1px solid #E0B000;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:14px}
 .trouble .btn{margin-top:4px}
+
+.gatebox label.remember{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer}
+.gatebox label.remember input{width:18px;height:18px;padding:0;margin:0}
