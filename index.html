@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Customs Checker – Chauvet Europe</title>
 <link rel="stylesheet" href="style.css">
+<style>.pmuser{position:absolute;left:-10000px;width:1px;height:1px;opacity:0}.pwrow{display:flex;gap:10px;align-items:center}.pwrow input{flex:1}.pwrow .linkbtn{font-size:13px;color:var(--muted)}</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 </head>
 <body class="locked">
@@ -13,8 +14,10 @@
     <img class="logo" src="img/chauvet-logo.png" alt="Chauvet – Value · Innovation · Performance">
     <h1>Customs Checker</h1>
     <p class="muted">For Chauvet employees only. Sign in with your Chauvet email address and the team password.</p>
-    <label>Email address<input id="gEmail" type="email" placeholder="name@chauvetlighting.com" autocomplete="username" required></label>
-    <label>Password<input id="gPass" type="password" autocomplete="current-password"></label>
+    <label>Email address<input id="gEmail" type="email" placeholder="name@chauvetlighting.com" autocomplete="email" required></label>
+    <!-- Name the browser saves the password under, so it is kept apart from the ETA Changes password (same web address). -->
+    <input id="gUser" class="pmuser" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+    <label>Customs Checker password<span class="pwrow"><input id="gPass" type="password" name="password" autocomplete="current-password"><button class="linkbtn" type="button" id="gShow">show</button></span></label>
     <label class="remember"><input id="gRemember" type="checkbox" checked> Remember me on this computer</label>
     <button class="btn primary" type="submit">Sign in</button>
     <p id="gMsg" class="gmsg" role="alert"></p>

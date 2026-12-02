@@ -21,12 +21,26 @@
   }
   try { const last = localStorage.getItem(KEY + "-email"); if (last) $("#gEmail").value = last; } catch (e) {}
   const s = saved(); if (s) unlock(s);
+  // The browser saves the password as "<email> (Customs Checker)", apart from the ETA Changes password.
+  const tag = () => { const v = $("#gEmail").value.trim(); $("#gUser").value = v ? v + " (Customs Checker)" : ""; };
+  $("#gEmail").addEventListener("input", tag); tag();
+  $("#gShow").addEventListener("click", () => { const p = $("#gPass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("#gShow").textContent = show ? "hide" : "show"; });
   const emailOk = () => C.allowedDomain.test($("#gEmail").value.trim());
   $("#gForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
+    e.preventDefault(); tag();
     const email = $("#gEmail").value.trim(), msg = $("#gMsg");
     if (!emailOk()) { msg.textContent = "Please use your Chauvet email address (…@chauvetlighting.com or …@chauvetlighting.eu)."; return; }
-    if ((await sha(SALT + $("#gPass").value)) !== C.passwordHash) { msg.textContent = "The password is not correct. No password yet? Use 'Request access' below."; return; }
+    const typed = await sha(SALT + $("#gPass").value);
+    if (typed !== C.passwordHash) {
+      // The browser may still hold an old config.js (GitHub Pages lets it keep files for 10 minutes):
+      // fetch the newest password code from the site before refusing.
+      try {
+        const t = await (await fetch("config.js?nc=" + Date.now(), { cache: "no-store" })).text();
+        const m = t.match(/passwordHash:\s*"([0-9a-f]{64})"/i);
+        if (m && m[1].toLowerCase() !== C.passwordHash) C.passwordHash = m[1].toLowerCase();
+      } catch (e3) {}
+    }
+    if (typed !== C.passwordHash) { msg.textContent = "The password is not correct. Your browser may have filled in the ETA Changes password: clear the field and type the Customs Checker password (click 'show' to check it). No password yet? Use 'Request access' below."; return; }
     try {
       const remember = $("#gRemember").checked;
       const rec = JSON.stringify({ email, h: C.passwordHash, until: Date.now() + (remember ? C.rememberDays * 864e5 : 864e5) });
