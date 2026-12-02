@@ -7,7 +7,7 @@ window.ACCESS_CONFIG = {
   // Who receives the troubleshooting emails (documents the tool could not handle)
   troubleshootTo: "dwyffels@chauvetlighting.eu",
   // Password as a code (hash). New password? Open password.html, type the new password and paste the line here.
-  passwordHash: "8bde178ad79f1de06070f8471ed7744608805421c29e67757770670867fd9e8e",
+  passwordHash: "b8aba4ad04cfe4259ecfc0a5f2bad5f55a3df2e879f84c02e9c0dd36d2a4d3a0",
   // How long "Remember me" keeps someone signed in on the same computer (days)
   rememberDays: 90
 };
